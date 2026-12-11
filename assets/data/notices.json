@@ -1,0 +1,6 @@
+[
+  {"id":"exam-routine","title":"Exam routine published","body":"The final examination routine for all classes has been published. Please check the notice board and prepare according to the schedule.","category":"Exams","timeLabel":"2 h ago","icon":"exam","isUnread":true},
+  {"id":"live-class","title":"New live class added","body":"A new live Mathematics class has been added for Class 10. The session starts tomorrow at 9:30 AM.","category":"Classes","timeLabel":"Yesterday","icon":"video","isUnread":true},
+  {"id":"holiday","title":"Holiday notice","body":"The school will remain closed on Friday due to a national holiday.","category":"General","timeLabel":"Mon","icon":"holiday","isUnread":false},
+  {"id":"fee","title":"Fee reminder","body":"The monthly tuition fee deadline is this Sunday. Please complete your payment before the deadline.","category":"General","timeLabel":"Sun","icon":"fee","isUnread":false}
+]
