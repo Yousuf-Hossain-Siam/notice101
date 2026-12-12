@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../features/notices/presentation/screens/notices_screen.dart';
 
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, bool>(

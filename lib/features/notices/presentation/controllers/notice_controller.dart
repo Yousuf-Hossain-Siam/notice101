@@ -1,8 +1,12 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
 import '../../domain/entities/notice.dart';
 import '../providers/notice_providers.dart';
 
-class NoticeController extends AsyncNotifier<List<Notice>> {
+part 'notice_controller.g.dart';
+
+@Riverpod(keepAlive: true)
+class NoticeController extends _$NoticeController {
   final Set<String> _markingIds = <String>{};
   bool _markAllInProgress = false;
 
@@ -72,13 +76,15 @@ class NoticeController extends AsyncNotifier<List<Notice>> {
   }
 }
 
-class NoticeFilterNotifier extends Notifier<String> {
+@Riverpod(keepAlive: true)
+class NoticeFilter extends _$NoticeFilter {
   @override
-  String build() => 'All';
+  String build() => 'all';
   void setFilter(String value) => state = value;
 }
 
-class ExpandedNoticeNotifier extends Notifier<String?> {
+@Riverpod(keepAlive: true)
+class ExpandedNotice extends _$ExpandedNotice {
   @override
   String? build() => null;
   void toggle(String id) => state = state == id ? null : id;
