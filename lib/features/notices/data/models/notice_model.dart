@@ -1,36 +1,38 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../../domain/entities/notice.dart';
 
-class NoticeModel {
-  final String id, title, body, category, timeLabel, icon;
-  final bool isUnread;
+part 'notice_model.freezed.dart';
+part 'notice_model.g.dart';
 
-  const NoticeModel({
-    required this.id,
-    required this.title,
-    required this.body,
-    required this.category,
-    required this.timeLabel,
-    required this.icon,
-    required this.isUnread,
-  });
+@freezed
+abstract class NoticeModel with _$NoticeModel {
+  const factory NoticeModel({
+    required String id,
+    required String category,
+    @JsonKey(name: 'title_en') required String titleEn,
+    @JsonKey(name: 'title_bn') required String titleBn,
+    @JsonKey(name: 'body_en') required String bodyEn,
+    @JsonKey(name: 'body_bn') required String bodyBn,
+    @JsonKey(name: 'published_at') required String publishedAt,
+    @JsonKey(name: 'is_read') required bool isRead,
+    @JsonKey(name: 'attachment_url') String? attachmentUrl,
+  }) = _NoticeModel;
 
-  factory NoticeModel.fromJson(Map<String, dynamic> json) => NoticeModel(
-    id: json['id'] as String,
-    title: json['title'] as String,
-    body: json['body'] as String,
-    category: json['category'] as String,
-    timeLabel: json['timeLabel'] as String,
-    icon: json['icon'] as String,
-    isUnread: json['isUnread'] as bool,
-  );
+  factory NoticeModel.fromJson(Map<String, dynamic> json) =>
+      _$NoticeModelFromJson(json);
+}
 
+extension NoticeModelMapper on NoticeModel {
   Notice toEntity() => Notice(
     id: id,
-    title: title,
-    body: body,
+    titleEn: titleEn,
+    titleBn: titleBn,
+    bodyEn: bodyEn,
+    bodyBn: bodyBn,
     category: category,
-    timeLabel: timeLabel,
-    icon: icon,
-    isUnread: isUnread,
+    publishedAt: publishedAt,
+    attachmentUrl: attachmentUrl,
+    isUnread: !isRead,
   );
 }

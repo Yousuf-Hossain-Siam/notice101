@@ -1,6 +1,125 @@
-[
-  {"id":"exam-routine","title":"Exam routine published","body":"The final examination routine for all classes has been published. Please check the notice board and prepare according to the schedule.","category":"Exams","timeLabel":"2 h ago","icon":"exam","isUnread":true},
-  {"id":"live-class","title":"New live class added","body":"A new live Mathematics class has been added for Class 10. The session starts tomorrow at 9:30 AM.","category":"Classes","timeLabel":"Yesterday","icon":"video","isUnread":true},
-  {"id":"holiday","title":"Holiday notice","body":"The school will remain closed on Friday due to a national holiday.","category":"General","timeLabel":"Mon","icon":"holiday","isUnread":false},
-  {"id":"fee","title":"Fee reminder","body":"The monthly tuition fee deadline is this Sunday. Please complete your payment before the deadline.","category":"General","timeLabel":"Sun","icon":"fee","isUnread":false}
-]
+{
+  "server_time": "2026-12-12T09:45:00Z",
+  "notices": [
+    {
+      "id": "n_001",
+      "category": "classes",
+      "title_en": "Class rescheduled",
+      "title_bn": "ক্লাসের সময় পরিবর্তন",
+      "body_en": "Tomorrow's Math class moves from 4 PM to 5 PM.",
+      "body_bn": "আগামীকালের গণিত ক্লাস বিকেল ৪টার বদলে ৫টায় হবে।",
+      "published_at": "09:45:00",
+      "is_read": false
+    },
+    {
+      "id": "n_002",
+      "category": "general",
+      "title_en": "Holiday notice",
+      "title_bn": "ছুটির বিজ্ঞপ্তি",
+      "body_en": "Classes will be off on Monday for the national holiday.",
+      "body_bn": "জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে।",
+      "published_at": "11:59:59",
+      "is_read": true
+    },
+    {
+      "id": "n_003",
+      "category": "exams",
+      "title_en": "Exam reminder",
+      "title_bn": "পরীক্ষার অনুস্মারক",
+      "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early.",
+      "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন।",
+      "published_at": "16:00:01",
+      "is_read": false
+    },
+    {
+      "id": "n_004",
+      "category": "general",
+      "title_en": "App update available",
+      "title_bn": "অ্যাপের নতুন সংস্করণ এসেছে",
+      "body_en": "Update the app to get the latest fixes and features.",
+      "body_bn": "সর্বশেষ সমাধান ও সুবিধাগুলো পেতে অ্যাপ আপডেট করুন।",
+      "published_at": "17:30:00",
+      "is_read": true
+    },
+    {
+      "id": "n_005",
+      "category": "classes",
+      "title_en": "Live class recording available",
+      "title_bn": "লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে",
+      "body_en": "Yesterday's English class recording is now available.",
+      "body_bn": "গতকালের ইংরেজি ক্লাসের রেকর্ডিং এখন পাওয়া যাচ্ছে।",
+      "published_at": "19:00:00",
+      "is_read": true
+    },
+    {
+      "id": "n_006",
+      "category": "classes",
+      "title_en": "Science class moved online",
+      "title_bn": "বিজ্ঞান ক্লাস অনলাইনে হবে",
+      "body_en": "Today's science class will take place online at the usual time.",
+      "body_bn": "আজকের বিজ্ঞান ক্লাস নির্ধারিত সময়ে অনলাইনে অনুষ্ঠিত হবে।",
+      "published_at": "08:15:00",
+      "is_read": false
+    },
+    {
+      "id": "n_007",
+      "category": "exams",
+      "title_en": "Assignment deadline",
+      "title_bn": "অ্যাসাইনমেন্ট জমা দেওয়ার শেষ সময়",
+      "body_en": "Submit your history assignment by Thursday at 3 PM.",
+      "body_bn": "বৃহস্পতিবার বিকেল ৩টার মধ্যে ইতিহাসের অ্যাসাইনমেন্ট জমা দিন।",
+      "published_at": "10:20:00",
+      "is_read": false
+    },
+    {
+      "id": "n_008",
+      "category": "general",
+      "title_en": "Library hours updated",
+      "title_bn": "লাইব্রেরির সময়সূচি পরিবর্তন",
+      "body_en": "The library will be open from 9 AM to 4 PM this week.",
+      "body_bn": "এই সপ্তাহে লাইব্রেরি সকাল ৯টা থেকে বিকেল ৪টা পর্যন্ত খোলা থাকবে।",
+      "published_at": "12:05:00",
+      "is_read": true
+    },
+    {
+      "id": "n_009",
+      "category": "classes",
+      "title_en": "Room change for Class 9",
+      "title_bn": "নবম শ্রেণির কক্ষ পরিবর্তন",
+      "body_en": "Class 9 will meet in Room 204 today.",
+      "body_bn": "আজ নবম শ্রেণির ক্লাস ২০৪ নম্বর কক্ষে হবে।",
+      "published_at": "13:40:00",
+      "is_read": true
+    },
+    {
+      "id": "n_010",
+      "category": "exams",
+      "title_en": "Science quiz postponed",
+      "title_bn": "বিজ্ঞানের কুইজ স্থগিত",
+      "body_en": "The science quiz has moved to next Tuesday.",
+      "body_bn": "বিজ্ঞানের কুইজটি আগামী মঙ্গলবার অনুষ্ঠিত হবে।",
+      "published_at": "14:10:00",
+      "is_read": true
+    },
+    {
+      "id": "n_011",
+      "category": "general",
+      "title_en": "Sports day registration",
+      "title_bn": "ক্রীড়া দিবসে নিবন্ধন",
+      "body_en": "Register with your class teacher by Wednesday to join sports day.",
+      "body_bn": "ক্রীড়া দিবসে অংশ নিতে বুধবারের মধ্যে শ্রেণিশিক্ষকের কাছে নাম দিন।",
+      "published_at": "15:25:00",
+      "is_read": true
+    },
+    {
+      "id": "n_012",
+      "category": "classes",
+      "title_en": "New study group",
+      "title_bn": "নতুন স্টাডি গ্রুপ",
+      "body_en": "A student-led study group meets in the common room on Friday.",
+      "body_bn": "শুক্রবার কমন রুমে শিক্ষার্থীদের পরিচালিত স্টাডি গ্রুপের সভা হবে।",
+      "published_at": "18:05:00",
+      "is_read": true
+    }
+  ]
+}
