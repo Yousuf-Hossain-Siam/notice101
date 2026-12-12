@@ -9,6 +9,93 @@ part of 'notice_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(mockNoticeApi)
+final mockNoticeApiProvider = MockNoticeApiProvider._();
+
+final class MockNoticeApiProvider
+    extends $FunctionalProvider<MockNoticeApi, MockNoticeApi, MockNoticeApi>
+    with $Provider<MockNoticeApi> {
+  MockNoticeApiProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'mockNoticeApiProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$mockNoticeApiHash();
+
+  @$internal
+  @override
+  $ProviderElement<MockNoticeApi> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  MockNoticeApi create(Ref ref) {
+    return mockNoticeApi(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MockNoticeApi value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MockNoticeApi>(value),
+    );
+  }
+}
+
+String _$mockNoticeApiHash() => r'14ceb402eb66da5c2fdee6f0e2f57f6d44d48e45';
+
+@ProviderFor(noticeRepository)
+final noticeRepositoryProvider = NoticeRepositoryProvider._();
+
+final class NoticeRepositoryProvider
+    extends
+        $FunctionalProvider<
+          NoticeRepository,
+          NoticeRepository,
+          NoticeRepository
+        >
+    with $Provider<NoticeRepository> {
+  NoticeRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'noticeRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$noticeRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<NoticeRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  NoticeRepository create(Ref ref) {
+    return noticeRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NoticeRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NoticeRepository>(value),
+    );
+  }
+}
+
+String _$noticeRepositoryHash() => r'7573b6987df2c52a4b3bee850857936d77b7e537';
+
 @ProviderFor(NoticeController)
 final noticeControllerProvider = NoticeControllerProvider._();
 
@@ -20,7 +107,7 @@ final class NoticeControllerProvider
         argument: null,
         retry: null,
         name: r'noticeControllerProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -33,7 +120,7 @@ final class NoticeControllerProvider
   NoticeController create() => NoticeController();
 }
 
-String _$noticeControllerHash() => r'fd7dfb2aebffb19cdd9c70fa136e2d6b4450990e';
+String _$noticeControllerHash() => r'84a942253ea0574ed874fc96891ed704e0decb43';
 
 abstract class _$NoticeController extends $AsyncNotifier<List<Notice>> {
   FutureOr<List<Notice>> build();
@@ -64,7 +151,7 @@ final class NoticeFilterProvider
         argument: null,
         retry: null,
         name: r'noticeFilterProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -85,7 +172,7 @@ final class NoticeFilterProvider
   }
 }
 
-String _$noticeFilterHash() => r'1b24d150f34fd603cf96e88ca029cd314c83bef6';
+String _$noticeFilterHash() => r'9dac6d3b4a80e46167a05760bffced8f469773c6';
 
 abstract class _$NoticeFilter extends $Notifier<String> {
   String build();
@@ -116,7 +203,7 @@ final class ExpandedNoticeProvider
         argument: null,
         retry: null,
         name: r'expandedNoticeProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -137,7 +224,7 @@ final class ExpandedNoticeProvider
   }
 }
 
-String _$expandedNoticeHash() => r'8ef26e1d90517d2dc0770f005d7fece9325015fa';
+String _$expandedNoticeHash() => r'5f8a7a6b1d2f64b98d88dd1354ed7f2b0dc0b857';
 
 abstract class _$ExpandedNotice extends $Notifier<String?> {
   String? build();

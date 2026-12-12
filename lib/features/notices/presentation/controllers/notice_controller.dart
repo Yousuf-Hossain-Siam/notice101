@@ -1,11 +1,23 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../data/datasources/mock_notice_api.dart';
+import '../../data/repositories/notice_repository.dart';
 import '../../domain/entities/notice.dart';
-import '../providers/notice_providers.dart';
 
 part 'notice_controller.g.dart';
 
-@Riverpod(keepAlive: true)
+@riverpod
+MockNoticeApi mockNoticeApi(Ref ref) {
+  final api = MockNoticeApi();
+  ref.onDispose(api.dispose);
+  return api;
+}
+
+@riverpod
+NoticeRepository noticeRepository(Ref ref) =>
+    NoticeRepository(ref.watch(mockNoticeApiProvider));
+
+@riverpod
 class NoticeController extends _$NoticeController {
   final Set<String> _markingIds = <String>{};
   bool _markAllInProgress = false;
@@ -16,9 +28,10 @@ class NoticeController extends _$NoticeController {
 
   Future<void> refresh() async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
+    final nextState = await AsyncValue.guard(
       () => ref.read(noticeRepositoryProvider).getNotices(),
     );
+    if (ref.mounted) state = nextState;
   }
 
   Future<bool> markAsRead(String id) async {
@@ -43,6 +56,7 @@ class NoticeController extends _$NoticeController {
       await ref.read(noticeRepositoryProvider).markAsRead(id);
       return true;
     } catch (_) {
+      if (!ref.mounted) return false;
       state = AsyncData(previous);
       return false;
     } finally {
@@ -68,6 +82,7 @@ class NoticeController extends _$NoticeController {
       await ref.read(noticeRepositoryProvider).markAllAsRead(unreadIds);
       return true;
     } catch (_) {
+      if (!ref.mounted) return false;
       state = AsyncData(previous);
       return false;
     } finally {
@@ -76,16 +91,18 @@ class NoticeController extends _$NoticeController {
   }
 }
 
-@Riverpod(keepAlive: true)
+@riverpod
 class NoticeFilter extends _$NoticeFilter {
   @override
   String build() => 'all';
+
   void setFilter(String value) => state = value;
 }
 
-@Riverpod(keepAlive: true)
+@riverpod
 class ExpandedNotice extends _$ExpandedNotice {
   @override
   String? build() => null;
+
   void toggle(String id) => state = state == id ? null : id;
 }

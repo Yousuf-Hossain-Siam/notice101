@@ -4,8 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 
 class MockNoticeApi {
-  MockNoticeApi({this.loadDelay = const Duration(seconds: 5)})
-    : _dio = Dio(BaseOptions(baseUrl: 'https://notice101.mock')) {
+  MockNoticeApi({this.loadDelay = const Duration(seconds: 5)}) : _dio = Dio() {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
@@ -121,6 +120,7 @@ class MockNoticeApi {
   void failNextLoadOnce() => _failNextLoad = true;
   void failNextSaveOnce() => _failNextSave = true;
   void returnEmptyNextLoadOnce() => _returnEmptyNextLoad = true;
+  void dispose() => _dio.close(force: true);
 
   Future<void> _ensureLoaded() async {
     if (_notices != null) return;
