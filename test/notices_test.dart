@@ -2,11 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notice_101/features/notices/data/datasources/mock_notice_api.dart';
-import 'package:notice_101/features/notices/data/repositories/notice_repository_impl.dart';
+import 'package:notice_101/features/notices/data/repositories/notice_repository.dart';
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
-import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notice_controller.dart';
-import 'package:notice_101/features/notices/presentation/providers/notice_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -60,12 +58,12 @@ void main() {
   });
 
   test('read state survives repository recreation', () async {
-    final firstRepository = NoticeRepositoryImpl(
+    final firstRepository = NoticeRepository(
       MockNoticeApi(loadDelay: Duration.zero),
     );
     await firstRepository.markAsRead('n_001');
 
-    final restartedRepository = NoticeRepositoryImpl(
+    final restartedRepository = NoticeRepository(
       MockNoticeApi(loadDelay: Duration.zero),
     );
     final notices = await restartedRepository.getNotices();
@@ -76,7 +74,7 @@ void main() {
   });
 
   test('repository exposes bilingual notice copy', () async {
-    final repository = NoticeRepositoryImpl(
+    final repository = NoticeRepository(
       MockNoticeApi(loadDelay: Duration.zero),
     );
     final notice = (await repository.getNotices()).first;
@@ -91,7 +89,7 @@ void main() {
 
   test('failed API save does not leave a persisted read flag', () async {
     final api = MockNoticeApi(loadDelay: Duration.zero)..failNextSaveOnce();
-    final repository = NoticeRepositoryImpl(api);
+    final repository = NoticeRepository(api);
 
     await expectLater(
       repository.markAsRead('n_001'),
@@ -157,7 +155,7 @@ void main() {
 ProviderContainer _makeContainer(NoticeRepository repository) =>
     ProviderContainer(
       overrides: [noticeRepositoryProvider.overrideWithValue(repository)],
-    );
+    )..listen(noticeControllerProvider, (_, _) {});
 
 Notice _notice(ProviderContainer container, String id) => container
     .read(noticeControllerProvider)
