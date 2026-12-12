@@ -8,52 +8,52 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../domain/entities/notice.dart';
 import '../controllers/notice_controller.dart';
-import '../providers/notice_providers.dart';
 
 enum _DebugAction { failLoad, failSave, emptyResponse }
 
-class NoticesScreen extends ConsumerWidget {
+class NoticesScreen extends StatelessWidget {
   const NoticesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final noticesAsync = ref.watch(noticeControllerProvider);
-    final filter = ref.watch(noticeFilterProvider);
-    final expandedId = ref.watch(expandedNoticeProvider);
-    final isDark = ref.watch(themeModeProvider);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'app_title'.tr(),
-          style: const TextStyle(fontWeight: FontWeight.w700),
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(
+        'app_title'.tr(),
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+      actions: [
+        Consumer(
+          builder: (context, ref, child) {
+            final isDark = ref.watch(themeModeProvider);
+            return IconButton(
+              tooltip: (isDark ? 'light_theme' : 'dark_theme').tr(),
+              onPressed: () => ref.read(themeModeProvider.notifier).toggle(),
+              icon: Icon(
+                isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              ),
+            );
+          },
         ),
-        actions: [
-          IconButton(
-            tooltip: (isDark ? 'light_theme' : 'dark_theme').tr(),
-            onPressed: () => ref.read(themeModeProvider.notifier).toggle(),
-            icon: Icon(
-              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+        PopupMenuButton<Locale>(
+          tooltip: 'language'.tr(),
+          onSelected: (locale) => context.setLocale(locale),
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: const Locale('en', 'US'),
+              child: Text('english'.tr()),
             ),
-          ),
-          PopupMenuButton<Locale>(
-            tooltip: 'language'.tr(),
-            onSelected: (locale) => context.setLocale(locale),
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: const Locale('en', 'US'),
-                child: Text('english'.tr()),
-              ),
-              PopupMenuItem(
-                value: const Locale('bn', 'BD'),
-                child: Text('bangla'.tr()),
-              ),
-            ],
-            icon: const Icon(Icons.language),
-          ),
-          if (kDebugMode)
-            PopupMenuButton<_DebugAction>(
+            PopupMenuItem(
+              value: const Locale('bn', 'BD'),
+              child: Text('bangla'.tr()),
+            ),
+          ],
+          icon: const Icon(Icons.language),
+        ),
+        if (kDebugMode)
+          Consumer(
+            builder: (context, ref, child) => PopupMenuButton<_DebugAction>(
               tooltip: 'debug_controls'.tr(),
+              position: PopupMenuPosition.under,
               onSelected: (action) async {
                 final api = ref.read(mockNoticeApiProvider);
                 ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -91,215 +91,222 @@ class NoticesScreen extends ConsumerWidget {
               ],
               icon: const Icon(Icons.bug_report_outlined),
             ),
-        ],
-      ),
-      body: noticesAsync.when(
-        loading: () => const _SkeletonList(),
-        error: (_, _) => _ErrorState(
-          onRetry: () => ref.read(noticeControllerProvider.notifier).refresh(),
-        ),
-        data: (notices) {
-          final unreadCount = notices.where((notice) => notice.isUnread).length;
-          final filtered = notices.where((notice) {
-            if (filter == 'unread') return notice.isUnread;
-            if (filter == 'all') return true;
-            return notice.category == filter;
-          }).toList();
-
-          return RefreshIndicator(
-            onRefresh: () =>
+          ),
+      ],
+    ),
+    body: Consumer(
+      builder: (context, ref, child) {
+        final noticesAsync = ref.watch(noticeControllerProvider);
+        return noticesAsync.when(
+          loading: () => const _SkeletonList(),
+          error: (_, _) => _ErrorState(
+            onRetry: () =>
                 ref.read(noticeControllerProvider.notifier).refresh(),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.large,
-                AppSpacing.small,
-                AppSpacing.large,
-                AppSpacing.xLarge,
-              ),
+          ),
+          data: (notices) => _NoticeContent(notices: notices),
+        );
+      },
+    ),
+  );
+}
+
+class _NoticeContent extends ConsumerWidget {
+  const _NoticeContent({required this.notices});
+
+  final List<Notice> notices;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filter = ref.watch(noticeFilterProvider);
+    final unreadCount = notices.where((notice) => notice.isUnread).length;
+    final filtered = notices.where((notice) {
+      if (filter == 'unread') return notice.isUnread;
+      if (filter == 'all') return true;
+      return notice.category == filter;
+    }).toList();
+
+    final itemCount =
+        4 + (notices.isEmpty || filtered.isEmpty ? 1 : filtered.length);
+
+    return RefreshIndicator(
+      onRefresh: () => ref.read(noticeControllerProvider.notifier).refresh(),
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.large,
+          AppSpacing.small,
+          AppSpacing.large,
+          AppSpacing.xLarge,
+        ),
+        itemCount: itemCount,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Row(
               children: [
-                Row(
-                  children: [
-                    if (unreadCount > 0)
-                      Semantics(
-                        label: '$unreadCount ${'unread'.tr()}',
-                        child: Container(
-                          margin: const EdgeInsets.only(
-                            right: AppSpacing.small,
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.badgeHorizontal,
-                            vertical: AppSpacing.badgeVertical,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.softPrimary,
-                            borderRadius: BorderRadius.circular(
-                              AppSpacing.badgeRadius,
-                            ),
-                          ),
-                          child: Text(
-                            '$unreadCount',
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
+                if (unreadCount > 0)
+                  Semantics(
+                    label: '$unreadCount ${'unread'.tr()}',
+                    child: Container(
+                      margin: const EdgeInsets.only(right: AppSpacing.small),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.badgeHorizontal,
+                        vertical: AppSpacing.badgeVertical,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.softPrimary,
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.badgeRadius,
                         ),
                       ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: unreadCount == 0
-                          ? null
-                          : () async {
-                              final success = await ref
+                      child: Text(
+                        '$unreadCount',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                const Spacer(),
+                TextButton(
+                  onPressed: unreadCount == 0
+                      ? null
+                      : () async {
+                          final success = await ref
+                              .read(noticeControllerProvider.notifier)
+                              .markAllAsRead();
+                          if (!success && context.mounted) {
+                            _showSaveError(context, () {
+                              ref
                                   .read(noticeControllerProvider.notifier)
                                   .markAllAsRead();
-                              if (!success && context.mounted) {
-                                _showSaveError(context, () {
-                                  ref
-                                      .read(noticeControllerProvider.notifier)
-                                      .markAllAsRead();
-                                });
-                              }
-                            },
-                      child: Text(
-                        'mark_all_read'.tr(),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.small),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: ['all', 'unread', 'exams', 'classes', 'general']
-                        .map((key) {
-                          final selected = filter == key;
-                          return Padding(
-                            padding: const EdgeInsets.only(
-                              right: AppSpacing.small,
-                            ),
-                            child: ChoiceChip(
-                              label: Text(key.tr()),
-                              selected: selected,
-                              onSelected: (_) => ref
-                                  .read(noticeFilterProvider.notifier)
-                                  .setFilter(key),
-                              selectedColor: AppColors.primary,
-                              backgroundColor: Theme.of(context)
-                                  .colorScheme
-                                  .surface,
-                              labelStyle: TextStyle(
-                                color: selected
-                                    ? Colors.white
-                                    : AppColors.muted,
-                                fontWeight: FontWeight.w700,
-                              ),
-                              side: BorderSide(
-                                color: selected
-                                    ? AppColors.primary
-                                    : AppColors.border,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  AppSpacing.chipRadius,
-                                ),
-                              ),
-                            ),
-                          );
-                        })
-                        .toList(),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.medium),
-                if (notices.isEmpty)
-                  SizedBox(
-                    height: MediaQuery.sizeOf(context).height * .52,
-                    child: const _EmptyState(),
-                  )
-                else if (filtered.isEmpty)
-                  SizedBox(
-                    height: MediaQuery.sizeOf(context).height * .52,
-                    child: filter == 'unread'
-                        ? const _CaughtUpState()
-                        : const _FilterEmptyState(),
-                  )
-                else
-                  ...filtered.map(
-                    (notice) => Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppSpacing.cardGap,
-                      ),
-                      child: _NoticeCard(
-                        notice: notice,
-                        expanded: expandedId == notice.id,
-                        onTap: () async {
-                          ref
-                              .read(expandedNoticeProvider.notifier)
-                              .toggle(notice.id);
-                          if (notice.isUnread) {
-                            final success = await ref
-                                .read(noticeControllerProvider.notifier)
-                                .markAsRead(notice.id);
-                            if (!success && context.mounted) {
-                              _showSaveError(context, () {
-                                ref
-                                    .read(noticeControllerProvider.notifier)
-                                    .markAsRead(notice.id);
-                              });
-                            }
+                            });
                           }
                         },
+                  child: Text(
+                    'mark_all_read'.tr(),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            );
+          }
+          if (index == 1) return const SizedBox(height: AppSpacing.small);
+          if (index == 2) {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: ['all', 'unread', 'exams', 'classes', 'general'].map((
+                  key,
+                ) {
+                  final selected = filter == key;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.small),
+                    child: ChoiceChip(
+                      label: Text(key.tr()),
+                      selected: selected,
+                      onSelected: (_) => ref
+                          .read(noticeFilterProvider.notifier)
+                          .setFilter(key),
+                      selectedColor: AppColors.primary,
+                      backgroundColor: Theme.of(context).colorScheme.surface,
+                      labelStyle: TextStyle(
+                        color: selected ? Colors.white : AppColors.muted,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      side: BorderSide(
+                        color: selected ? AppColors.primary : AppColors.border,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.chipRadius,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                  );
+                }).toList(),
+              ),
+            );
+          }
+          if (index == 3) return const SizedBox(height: AppSpacing.medium);
+          if (notices.isEmpty) {
+            return SizedBox(
+              height: MediaQuery.sizeOf(context).height * .52,
+              child: const _EmptyState(),
+            );
+          }
+          if (filtered.isEmpty) {
+            return SizedBox(
+              height: MediaQuery.sizeOf(context).height * .52,
+              child: filter == 'unread'
+                  ? const _CaughtUpState()
+                  : const _FilterEmptyState(),
+            );
+          }
+
+          final notice = filtered[index - 4];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
+            child: _NoticeCard(
+              notice: notice,
+              onTap: () async {
+                ref.read(expandedNoticeProvider.notifier).toggle(notice.id);
+                if (notice.isUnread) {
+                  final success = await ref
+                      .read(noticeControllerProvider.notifier)
+                      .markAsRead(notice.id);
+                  if (!success && context.mounted) {
+                    _showSaveError(context, () {
+                      ref
+                          .read(noticeControllerProvider.notifier)
+                          .markAsRead(notice.id);
+                    });
+                  }
+                }
+              },
             ),
           );
         },
       ),
     );
   }
-
-  void _showSaveError(BuildContext context, VoidCallback retry) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.ink,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.small + 2),
-        ),
-        margin: const EdgeInsets.fromLTRB(
-          AppSpacing.medium,
-          0,
-          AppSpacing.medium,
-          AppSpacing.medium,
-        ),
-        content: Text('save_failed'.tr()),
-        action: SnackBarAction(
-          label: 'retry'.tr().toUpperCase(),
-          textColor: AppColors.warning,
-          onPressed: retry,
-        ),
-      ),
-    );
-  }
 }
 
-class _NoticeCard extends StatelessWidget {
-  const _NoticeCard({
-    required this.notice,
-    required this.expanded,
-    required this.onTap,
-  });
+void _showSaveError(BuildContext context, VoidCallback retry) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AppColors.ink,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.small + 2),
+      ),
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.medium,
+        0,
+        AppSpacing.medium,
+        AppSpacing.medium,
+      ),
+      content: Text('save_failed'.tr()),
+      action: SnackBarAction(
+        label: 'retry'.tr().toUpperCase(),
+        textColor: AppColors.warning,
+        onPressed: retry,
+      ),
+    ),
+  );
+}
+
+class _NoticeCard extends ConsumerWidget {
+  const _NoticeCard({required this.notice, required this.onTap});
 
   final Notice notice;
-  final bool expanded;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final expanded = ref.watch(
+      expandedNoticeProvider.select((id) => id == notice.id),
+    );
     final dark = Theme.of(context).brightness == Brightness.dark;
     final languageCode = context.locale.languageCode;
     final icon = switch (notice.category) {
